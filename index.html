@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Your Sticker</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin: 20px; }
+        #sticker-preview { border: 1px solid #ccc; width: 200px; height: 200px; margin: 20px auto; display: flex; align-items: center; justify-content: center; position: relative; }
+        #sticker-canvas { display: none; }
+        .controls { margin: 10px; }
+        button { padding: 10px 20px; margin: 5px; }
+        form { max-width: 400px; margin: 20px auto; text-align: left; }
+        label { display: block; margin: 10px 0; }
+        input, select { width: 100%; padding: 8px; }
+        #confirmation { display: none; color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Build Your Custom Sticker</h1>
+    <div class="controls">
+        <label>Shape: 
+            <select id="shape-select">
+                <option value="circle">Circle</option>
+                <option value="square">Square</option>
+                <option value="triangle">Triangle</option>
+            </select>
+        </label>
+        <label>Color: <input type="color" id="color-picker" value="#ff0000"></label>
+        <label>Text: <input type="text" id="text-input" placeholder="Enter text"></label>
+        <button onclick="updatePreview()">Update Preview</button>
+        <button onclick="downloadSticker()">Download Sticker</button>
+    </div>
+    <div id="sticker-preview">
+        <canvas id="sticker-canvas" width="200" height="200"></canvas>
+        <div id="preview-text" style="position: absolute; font-size: 20px; color: white;">Preview</div>
+    </div>
+
+    <h2>Order Your Sticker</h2>
+    <form id="order-form" onsubmit="submitOrder(event)">
+        <label>Name: <input type="text" id="name" required></label>
+        <label>Email: <input type="email" id="email" required></label>
+        <label>Quantity: <input type="number" id="quantity" min="1" value="1" required></label>
+        <button type="submit">Submit Order</button>
+    </form>
+    <div id="confirmation">Thank you! Your order has been submitted. (In a real site, this would process your design.)</div>
+
+    <script>
+        const canvas = document.getElementById('sticker-canvas');
+        const ctx = canvas.getContext('2d');
+        const preview = document.getElementById('sticker-preview');
+        const previewText = document.getElementById('preview-text');
+
+        function updatePreview() {
+            const shape = document.getElementById('shape-select').value;
+            const color = document.getElementById('color-picker').value;
+            const text = document.getElementById('text-input').value;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw shape
+            ctx.fillStyle = color;
+            if (shape === 'circle') {
+                ctx.beginPath();
+                ctx.arc(100, 100, 80, 0, 2 * Math.PI);
+                ctx.fill();
+            } else if (shape === 'square') {
+                ctx.fillRect(20, 20, 160, 160);
+            } else if (shape === 'triangle') {
+                ctx.beginPath();
+                ctx.moveTo(100, 20);
+                ctx.lineTo(20, 180);
+                ctx.lineTo(180, 180);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Add text
+            ctx.fillStyle = 'white';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(text, 100, 110);
+
+            // Update preview div
+            preview.style.backgroundColor = color;
+            previewText.textContent = text || 'Preview';
+        }
+
+        function downloadSticker() {
+            const link = document.createElement('a');
+            link.download = 'my-sticker.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function submitOrder(event) {
+            event.preventDefault(); // Prevent actual form submission
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const quantity = document.getElementById('quantity').value;
+            const shape = document.getElementById('shape-select').value;
+            const color = document.getElementById('color-picker').value;
+            const text = document.getElementById('text-input').value;
+
+            // Simple validation
+            if (!name || !email || !quantity) {
+                alert('Please fill all fields.');
+                return;
+            }
+
+            // In a real app, send this data to a server (e.g., via fetch() to an API)
+            console.log('Order submitted:', { name, email, quantity, shape, color, text });
+
+            // Show confirmation
+            document.getElementById('confirmation').style.display = 'block';
+            document.getElementById('order-form').reset();
+        }
+
+        // Initial preview
+        updatePreview();
+    </script>
+</body>
+</html>
